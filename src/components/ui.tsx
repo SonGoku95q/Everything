@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 import {
   Platform,
   Pressable,
@@ -221,7 +221,8 @@ export function Button({
   style,
 }: {
   label: string;
-  onPress: () => void;
+  /** May return a promise: further taps are ignored until it settles, so a save can't run twice. */
+  onPress: () => void | Promise<unknown>;
   variant?: 'primary' | 'soft' | 'ghost' | 'danger';
   icon?: IconName;
   small?: boolean;
@@ -231,17 +232,30 @@ export function Button({
   const { c } = useTheme();
   const bg = variant === 'primary' ? c.accent : variant === 'soft' ? c.accentSoft : variant === 'danger' ? c.expenseSoft : 'transparent';
   const fg = variant === 'primary' ? c.onAccent : variant === 'danger' ? c.expense : c.accent;
+  // A ref (not state) so two taps landing in the same frame both see the flag.
+  const busyRef = useRef(false);
+  const [busy, setBusy] = useState(false);
+  const press = () => {
+    if (busyRef.current) return;
+    tap();
+    const result = onPress();
+    if (result && typeof (result as Promise<unknown>).finally === 'function') {
+      busyRef.current = true;
+      setBusy(true);
+      (result as Promise<unknown>).finally(() => {
+        busyRef.current = false;
+        setBusy(false);
+      });
+    }
+  };
   return (
     <Pressable
-      disabled={disabled}
-      onPress={() => {
-        tap();
-        onPress();
-      }}
+      disabled={disabled || busy}
+      onPress={press}
       style={({ pressed }) => [
         styles.button,
         small && styles.buttonSmall,
-        { backgroundColor: bg, opacity: disabled ? 0.45 : pressed ? 0.85 : 1 },
+        { backgroundColor: bg, opacity: disabled || busy ? 0.45 : pressed ? 0.85 : 1 },
         variant === 'ghost' && { borderWidth: 1.5, borderColor: c.border },
         pressed && { transform: [{ scale: 0.98 }] },
         style,

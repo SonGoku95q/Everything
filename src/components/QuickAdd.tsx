@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -9,12 +9,19 @@ import { tap } from './ui';
 export function QuickAdd({ placeholder, onAdd }: { placeholder: string; onAdd: (title: string) => Promise<void> | void }) {
   const { c } = useTheme();
   const [text, setText] = useState('');
+  const busy = useRef(false);
   const submit = async () => {
     const t = text.trim();
-    if (!t) return;
+    // Ignore a second Enter/tap while the first add is still saving.
+    if (!t || busy.current) return;
+    busy.current = true;
     tap();
     setText('');
-    await onAdd(t);
+    try {
+      await onAdd(t);
+    } finally {
+      busy.current = false;
+    }
   };
   return (
     <View

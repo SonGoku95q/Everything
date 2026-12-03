@@ -383,7 +383,12 @@ export async function markRecurringDone(
   r: Recurring,
   opts: { amount: number; accountId: number; date: string }
 ) {
+  const month = monthKey(opts.date);
+  let recorded = false;
   await db.withTransactionAsync(async () => {
+    // Already recorded for this month (e.g. a double tap): don't add it twice.
+    const cur = await db.getFirstAsync<{ last_done_month: string | null }>('SELECT last_done_month FROM recurring WHERE id = ?', r.id);
+    if (cur?.last_done_month === month) return;
     await saveTransaction(db, {
       kind: r.kind,
       amount: opts.amount,
@@ -393,8 +398,10 @@ export async function markRecurringDone(
       date: opts.date,
       note: r.title,
     });
-    await db.runAsync('UPDATE recurring SET last_done_month = ? WHERE id = ?', monthKey(opts.date), r.id);
+    await db.runAsync('UPDATE recurring SET last_done_month = ? WHERE id = ?', month, r.id);
+    recorded = true;
   });
+  return recorded;
 }
 
 export function skipRecurringThisMonth(db: SQLiteDatabase, id: number, month: string) {

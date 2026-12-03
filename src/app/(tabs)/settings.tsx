@@ -116,7 +116,9 @@ export default function SettingsScreen() {
           </Row>
           <Row gap={8}>
             <Input value={customSymbol} onChangeText={setCustomSymbol} placeholder="Other symbol" style={{ flex: 1 }} />
-            <Button small variant="soft" label="Use" onPress={() => customSymbol.trim() && set('currencySymbol', customSymbol.trim())} />
+            <Button small variant="soft" label="Use" onPress={() => {
+                if (customSymbol.trim()) return set('currencySymbol', customSymbol.trim());
+              }} />
           </Row>
         </Field>
         <Field label="Number style" hint={`Example: ${formatMoney(125000000, fmt)}`}>

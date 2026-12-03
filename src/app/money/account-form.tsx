@@ -72,7 +72,7 @@ export default function AccountForm() {
           ))}
         </Row>
       </Field>
-      <Field label="Balance when you started tracking" hint="What's in this account right now (or on the date you begin logging).">
+      <Field label="Money in it right now" hint="Your starting amount. Don't add this again as income, or it will count twice.">
         <AmountInput value={opening} onChange={setOpening} />
       </Field>
       {editingId ? <ToggleRow label="Archived" sub="Hide from pickers and totals" value={archived} onChange={setArchived} /> : null}
