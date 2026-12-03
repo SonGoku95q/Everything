@@ -1,0 +1,60 @@
+{
+  "expo": {
+    "name": "Everything",
+    "slug": "everything",
+    "scheme": "everything",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.everything.personal"
+    },
+    "android": {
+      "package": "com.everything.personal",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#F3DED3",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "softwareKeyboardLayoutMode": "pan"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-font",
+      "expo-sharing",
+      "@react-native-community/datetimepicker",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180,
+          "backgroundColor": "#FBF5EC",
+          "dark": {
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#211915"
+          }
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#C8775A"
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Unlock Everything with Face ID."
+        }
+      ]
+    ]
+  }
+}
