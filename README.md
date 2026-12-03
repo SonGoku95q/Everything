@@ -64,7 +64,7 @@ cd android && ./gradlew assembleRelease
 # -> android/app/build/outputs/apk/release/app-release.apk
 ```
 
-The APK is signed with React Native's standard debug key, which is fine for installing on your own phone. If you ever publish it on the Play Store, create your own signing key first.
+Signing: the CI build signs the APK with your own key when the repo has three Actions secrets, `ANDROID_KEYSTORE_BASE64` (the `.jks` file, base64), `ANDROID_KEYSTORE_PASSWORD` and `ANDROID_KEY_ALIAS`. Without them it falls back to React Native's public debug key, which Play Protect and some phones' security apps (e.g. Tecno/Infinix) refuse to install. Keep the same key forever: Android only installs an update over an app signed with the same key.
 
 ### Project layout
 
