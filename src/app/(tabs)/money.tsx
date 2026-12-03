@@ -60,7 +60,11 @@ export default function Money() {
     {
       emoji: '🎯',
       title: 'Budgets',
-      line: data?.budgetLimit ? `${formatMoney(data.budgetLimit - data.budgetSpent, fmt, { compact: true })} left` : 'Set monthly limits',
+      line: !data?.budgetLimit
+        ? 'Set monthly limits'
+        : data.budgetSpent > data.budgetLimit
+          ? `${formatMoney(data.budgetSpent - data.budgetLimit, fmt, { compact: true })} over`
+          : `${formatMoney(data.budgetLimit - data.budgetSpent, fmt, { compact: true })} left`,
       href: '/money/budgets',
     },
     {

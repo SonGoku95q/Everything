@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { goBack } from '@/lib/nav';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -21,6 +21,7 @@ export default function RecurringForm() {
   const params = useLocalSearchParams<{ id?: string; salary?: string }>();
   const editingId = params.id ? Number(params.id) : undefined;
   const [loaded, setLoaded] = useState(!editingId);
+  const [missing, setMissing] = useState(false);
   const [isSalary, setIsSalary] = useState(params.salary === '1' || !editingId);
   const [kind, setKind] = useState<'income' | 'expense'>('income');
   const [title, setTitle] = useState('');
@@ -52,16 +53,15 @@ export default function RecurringForm() {
         setRemind(!!r.remind);
         setNotificationId(r.notification_id);
       }
+      setMissing(!r);
       setLoaded(true);
     });
   }, [db, editingId]);
 
-  // A salary is always income in the Salary category.
-  useEffect(() => {
-    if (!isSalary || !lists) return;
-    setKind('income');
-    if (!categoryId) setCategoryId(lists.categories.find((x) => x.name === 'Salary' && x.kind === 'income')?.id ?? null);
-  }, [isSalary, lists, categoryId]);
+  // A salary is always income, in the Salary category unless another one is picked.
+  const effectiveKind = isSalary ? 'income' : kind;
+  const salaryCategoryId = lists?.categories.find((x) => x.name === 'Salary' && x.kind === 'income')?.id ?? null;
+  const effectiveCategoryId = categoryId ?? (isSalary ? salaryCategoryId : null);
 
   const save = async () => {
     if (!title.trim()) return notify('Give it a name', isSalary ? 'e.g. Office salary, ABC Pvt Ltd' : 'e.g. Rent, Internet, Electricity');
@@ -69,11 +69,11 @@ export default function RecurringForm() {
     const id = await saveRecurring(db, {
       id: editingId,
       title: title.trim(),
-      kind: isSalary ? 'income' : kind,
+      kind: effectiveKind,
       is_salary: isSalary ? 1 : 0,
       amount,
       account_id: accountId,
-      category_id: categoryId,
+      category_id: effectiveCategoryId,
       day_of_month: day,
       active: active ? 1 : 0,
       remind: remind ? 1 : 0,
@@ -94,15 +94,18 @@ export default function RecurringForm() {
   };
 
   if (!loaded) return <Screen back title="Monthly item"><Txt>Loading…</Txt></Screen>;
-  const cats = (lists?.categories ?? []).filter((x) => x.kind === kind);
+  if (missing) return <Screen back title="Monthly item"><Txt>This item no longer exists.</Txt></Screen>;
+  const cats = (lists?.categories ?? []).filter((x) => x.kind === effectiveKind);
 
   return (
     <Screen back title={editingId ? 'Edit' : isSalary ? 'Add salary' : 'Add monthly item'} padBottom={60}>
       <Segmented
         value={isSalary ? 'salary' : kind}
         onChange={(k) => {
-          if (k === 'salary') setIsSalary(true);
-          else {
+          if (k === 'salary') {
+            setIsSalary(true);
+            setCategoryId(null);
+          } else {
             setIsSalary(false);
             setKind(k);
             setCategoryId(null);
@@ -131,7 +134,7 @@ export default function RecurringForm() {
           ))}
         </ChipRow>
       </Field>
-      <Field label={kind === 'income' ? 'Usually arrives in' : 'Usually paid from'}>
+      <Field label={effectiveKind === 'income' ? 'Usually arrives in' : 'Usually paid from'}>
         <ChipRow>
           {(lists?.accounts ?? []).map((a) => (
             <Chip key={a.id} emoji={a.emoji} label={a.name} selected={accountId === a.id} onPress={() => setAccountId(a.id)} />
@@ -142,7 +145,7 @@ export default function RecurringForm() {
         <Field label="Category">
           <Row gap={8} style={{ flexWrap: 'wrap' }}>
             {cats.map((cat) => (
-              <Chip key={cat.id} emoji={cat.emoji} label={cat.name} selected={categoryId === cat.id} onPress={() => setCategoryId(cat.id)} />
+              <Chip key={cat.id} emoji={cat.emoji} label={cat.name} selected={effectiveCategoryId === cat.id} onPress={() => setCategoryId(cat.id)} />
             ))}
           </Row>
         </Field>

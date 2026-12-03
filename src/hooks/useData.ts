@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext, type SQLiteDatabase } from 'expo-sqlite';
 import { useApp } from '@/lib/store';
@@ -12,7 +12,10 @@ export function useData<T>(loader: (db: SQLiteDatabase) => Promise<T>, deps: unk
   const version = useApp((s) => s.version);
   const [data, setData] = useState<T | undefined>(undefined);
   const loaderRef = useRef(loader);
-  loaderRef.current = loader;
+  // Keep the latest loader without making it a dependency (runs before the effects below).
+  useLayoutEffect(() => {
+    loaderRef.current = loader;
+  });
   const alive = useRef(true);
 
   const reload = useCallback(async () => {

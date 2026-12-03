@@ -38,6 +38,9 @@ jobs:
       - name: Unit tests
         run: npx jest --ci
 
+      - name: Lint
+        run: npx expo lint
+
       - name: Generate native Android project
         run: npx expo prebuild --platform android --no-install
 

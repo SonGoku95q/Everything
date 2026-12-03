@@ -14,6 +14,7 @@ export default function ProjectForm() {
   const params = useLocalSearchParams<{ id?: string; workspaceId?: string }>();
   const editingId = params.id ? Number(params.id) : undefined;
   const [loaded, setLoaded] = useState(!editingId);
+  const [missing, setMissing] = useState(false);
   const [workspaceId, setWorkspaceId] = useState<number | null>(params.workspaceId ? Number(params.workspaceId) : null);
   const [name, setName] = useState('');
   const [emoji, setEmoji] = useState('🚀');
@@ -31,6 +32,7 @@ export default function ProjectForm() {
         setNote(p.note);
         setArchived(!!p.archived);
       }
+      setMissing(!p);
       setLoaded(true);
     });
   }, [db, editingId]);
@@ -55,6 +57,7 @@ export default function ProjectForm() {
   };
 
   if (!loaded) return <Screen back title="Project"><Txt>Loading…</Txt></Screen>;
+  if (missing) return <Screen back title="Project"><Txt>This project no longer exists.</Txt></Screen>;
 
   return (
     <Screen back title={editingId ? 'Edit project' : 'New project'} padBottom={60}>

@@ -17,9 +17,10 @@ export default function TransactionForm() {
   const editingId = params.id ? Number(params.id) : undefined;
 
   const [loaded, setLoaded] = useState(!editingId);
+  const [missing, setMissing] = useState(false);
   const [kind, setKind] = useState<TxKind>(params.kind ?? 'expense');
   const [amount, setAmount] = useState(0);
-  const [accountId, setAccountId] = useState<number | null>(params.accountId ? Number(params.accountId) : null);
+  const [pickedAccountId, setAccountId] = useState<number | null>(params.accountId ? Number(params.accountId) : null);
   const [toAccountId, setToAccountId] = useState<number | null>(null);
   const [categoryId, setCategoryId] = useState<number | null>(null);
   const [date, setDate] = useState(today());
@@ -31,9 +32,8 @@ export default function TransactionForm() {
   const accounts = lists?.accounts ?? [];
   const categories = lists?.categories ?? [];
 
-  useEffect(() => {
-    if (!accountId && !editingId && accounts[0]) setAccountId(accounts[0].id);
-  }, [accounts, accountId, editingId]);
+  // New entries default to the first account until another is picked.
+  const accountId = pickedAccountId ?? (editingId ? null : accounts[0]?.id ?? null);
 
   useEffect(() => {
     (async () => {
@@ -48,7 +48,8 @@ export default function TransactionForm() {
           setDate(t.date);
           setNote(t.note);
         }
-        setLoaded(true);
+        setMissing(!t);
+      setLoaded(true);
       }
     })();
   }, [db, editingId]);
@@ -74,6 +75,7 @@ export default function TransactionForm() {
   };
 
   if (!loaded) return <Screen back title="Transaction"><Txt>Loading…</Txt></Screen>;
+  if (missing) return <Screen back title="Transaction"><Txt>This transaction no longer exists.</Txt></Screen>;
 
   return (
     <Screen back title={editingId ? 'Edit transaction' : 'New transaction'} padBottom={60}>

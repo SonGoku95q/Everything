@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { goBack } from '@/lib/nav';
 import { Ionicons } from '@expo/vector-icons';
@@ -27,6 +27,7 @@ export default function TaskForm() {
   const editingId = params.id ? Number(params.id) : undefined;
 
   const [loaded, setLoaded] = useState(!editingId);
+  const [missing, setMissing] = useState(false);
   const [title, setTitle] = useState('');
   const [notes, setNotes] = useState('');
   const [workspaceId, setWorkspaceId] = useState<number | null>(params.workspaceId ? Number(params.workspaceId) : null);
@@ -59,6 +60,7 @@ export default function TaskForm() {
         setNotificationId(t.notification_id);
         setItems(subs.map((s) => ({ key: nextKey++, title: s.title, done: s.done })));
       }
+      setMissing(!t);
       setLoaded(true);
     })();
   }, [db, editingId]);
@@ -102,6 +104,7 @@ export default function TaskForm() {
   };
 
   if (!loaded) return <Screen back title="Task"><Txt>Loading…</Txt></Screen>;
+  if (missing) return <Screen back title="Task"><Txt>This task no longer exists.</Txt></Screen>;
   const now = today();
 
   return (

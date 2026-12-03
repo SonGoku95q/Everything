@@ -13,6 +13,7 @@ export default function GoalForm() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const editingId = id ? Number(id) : undefined;
   const [loaded, setLoaded] = useState(!editingId);
+  const [missing, setMissing] = useState(false);
   const [name, setName] = useState('');
   const [emoji, setEmoji] = useState('🎯');
   const [target, setTarget] = useState(0);
@@ -29,6 +30,7 @@ export default function GoalForm() {
         setDeadline(g.deadline);
         setColor(g.color);
       }
+      setMissing(!g);
       setLoaded(true);
     });
   }, [db, editingId]);
@@ -51,6 +53,7 @@ export default function GoalForm() {
   };
 
   if (!loaded) return <Screen back title="Goal"><Txt>Loading…</Txt></Screen>;
+  if (missing) return <Screen back title="Goal"><Txt>This goal no longer exists.</Txt></Screen>;
 
   return (
     <Screen back title={editingId ? 'Edit goal' : 'New goal'} padBottom={60}>

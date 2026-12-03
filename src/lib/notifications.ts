@@ -25,6 +25,8 @@ export async function ensureNotificationPermission(): Promise<boolean> {
     if (!ready && Platform.OS === 'android') {
       await Notifications.setNotificationChannelAsync(CHANNEL, {
         name: 'Reminders',
+        // Exported at runtime via `export *` from a .types module, which eslint-plugin-import can't follow.
+        // eslint-disable-next-line import/namespace
         importance: Notifications.AndroidImportance.HIGH,
         lightColor: '#C8775A',
       });

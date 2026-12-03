@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { goBack } from '@/lib/nav';
 import { AmountInput, Button, Chip, Field, Input, Row, Screen, ToggleRow, Txt } from '@/components/ui';
@@ -13,6 +13,7 @@ export default function AccountForm() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const editingId = id ? Number(id) : undefined;
   const [loaded, setLoaded] = useState(!editingId);
+  const [missing, setMissing] = useState(false);
   const [name, setName] = useState('');
   const [type, setType] = useState('bank');
   const [emoji, setEmoji] = useState('🏦');
@@ -29,6 +30,7 @@ export default function AccountForm() {
         setOpening(a.opening_balance);
         setArchived(!!a.archived);
       }
+      setMissing(!a);
       setLoaded(true);
     });
   }, [db, editingId]);
@@ -50,6 +52,7 @@ export default function AccountForm() {
   };
 
   if (!loaded) return <Screen back title="Account"><Txt>Loading…</Txt></Screen>;
+  if (missing) return <Screen back title="Account"><Txt>This account no longer exists.</Txt></Screen>;
 
   return (
     <Screen back title={editingId ? 'Edit account' : 'New account'} padBottom={60}>

@@ -14,6 +14,7 @@ export default function WorkspaceForm() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const editingId = id ? Number(id) : undefined;
   const [loaded, setLoaded] = useState(!editingId);
+  const [missing, setMissing] = useState(false);
   const [name, setName] = useState('');
   const [emoji, setEmoji] = useState('🏢');
   const [color, setColor] = useState(tagColors[0]);
@@ -26,6 +27,7 @@ export default function WorkspaceForm() {
         setEmoji(w.emoji);
         setColor(w.color);
       }
+      setMissing(!w);
       setLoaded(true);
     });
   }, [db, editingId]);
@@ -47,6 +49,7 @@ export default function WorkspaceForm() {
   };
 
   if (!loaded) return <Screen back title="Space"><Txt>Loading…</Txt></Screen>;
+  if (missing) return <Screen back title="Space"><Txt>This space no longer exists.</Txt></Screen>;
 
   return (
     <Screen back title={editingId ? 'Edit space' : 'New space'} padBottom={60}>

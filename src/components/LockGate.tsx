@@ -16,24 +16,31 @@ export function LockGate({ children }: { children: ReactNode }) {
   const backgroundedAt = useRef<number | null>(null);
 
   const unlock = useCallback(async () => {
-    setError(null);
     try {
       const res = await LocalAuthentication.authenticateAsync({
         promptMessage: 'Unlock Everything',
         cancelLabel: 'Cancel',
       });
-      if (res.success) setLocked(false);
-      else if (res.error !== 'user_cancel' && res.error !== 'system_cancel') setError('Could not verify. Try again.');
+      if (res.success) {
+        setError(null);
+        setLocked(false);
+      } else if (res.error !== 'user_cancel' && res.error !== 'system_cancel') setError('Could not verify. Try again.');
+      else setError(null);
     } catch {
       setError('Could not verify. Try again.');
     }
   }, []);
 
-  useEffect(() => {
+  // Turning the lock off clears any pending lock (adjusting state during render, as React recommends).
+  const [prevEnabled, setPrevEnabled] = useState(enabled);
+  if (enabled !== prevEnabled) {
+    setPrevEnabled(enabled);
     if (!enabled) setLocked(false);
-  }, [enabled]);
+  }
 
   useEffect(() => {
+    // Opening the fingerprint prompt is a side effect; its result sets state asynchronously.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (enabled && locked) unlock();
     // Only prompt when the lock first appears.
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Animated, Easing, View } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Button, Screen, Txt } from '@/components/ui';
@@ -15,7 +15,7 @@ const ROUNDS = 4; // 4 rounds x 16s = about a minute
 /** Box breathing: 4 seconds in, hold, out, hold. */
 export default function Breathe() {
   const { c } = useTheme();
-  const scale = useRef(new Animated.Value(0.55)).current;
+  const [scale] = useState(() => new Animated.Value(0.55));
   const [running, setRunning] = useState(false);
   const [step, setStep] = useState(0);
   const [count, setCount] = useState(PHASE_SECONDS);
@@ -29,13 +29,15 @@ export default function Breathe() {
       easing: Easing.inOut(Easing.sin),
       useNativeDriver: true,
     }).start();
-    setCount(PHASE_SECONDS);
     const tick = setInterval(() => setCount((n) => Math.max(1, n - 1)), 1000);
     const next = setTimeout(() => {
       if (step + 1 >= ROUNDS * 4) {
         setRunning(false);
         setStep(ROUNDS * 4);
-      } else setStep(step + 1);
+      } else {
+        setCount(PHASE_SECONDS);
+        setStep(step + 1);
+      }
     }, PHASE_SECONDS * 1000);
     return () => {
       clearInterval(tick);
@@ -97,6 +99,7 @@ export default function Breathe() {
             if (running) setRunning(false);
             else {
               setStep(0);
+              setCount(PHASE_SECONDS);
               setRunning(true);
             }
           }}

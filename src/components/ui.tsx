@@ -427,7 +427,7 @@ export function AmountInput({ value, onChange, autoFocus }: { value: number; onC
         keyboardType="decimal-pad"
         placeholder="0"
         placeholderTextColor={c.muted}
-        style={[type.hero, { flex: 1, color: c.text, fontFamily: fonts.bodyHeavy, paddingVertical: 6 }]}
+        style={[type.hero, { flex: 1, minWidth: 0, color: c.text, fontFamily: fonts.bodyHeavy, paddingVertical: 6 }]}
       />
     </View>
   );

@@ -35,8 +35,9 @@ export default function SettingsScreen() {
   const toggleLock = async (on: boolean) => {
     if (!on) return set('lockEnabled', false);
     if (Platform.OS === 'web') return notify('Not available here', 'App lock works on your phone.');
-    const [hardware, enrolled] = await Promise.all([LocalAuthentication.hasHardwareAsync(), LocalAuthentication.isEnrolledAsync()]);
-    if (!hardware || !enrolled) {
+    // A fingerprint/face or just a screen PIN/pattern is enough: the prompt falls back to the PIN.
+    const level = await LocalAuthentication.getEnrolledLevelAsync();
+    if (level === LocalAuthentication.SecurityLevel.NONE) {
       return notify('Set up a screen lock first', 'Add a fingerprint, face or PIN in your phone settings, then try again.');
     }
     const res = await LocalAuthentication.authenticateAsync({ promptMessage: 'Confirm to turn on app lock' });
@@ -111,7 +112,7 @@ export default function SettingsScreen() {
         <Field label="Currency">
           <Row gap={8} style={{ flexWrap: 'wrap' }}>
             {CURRENCIES.map((cur) => (
-              <Chip key={cur.code} label={`${cur.symbol} · ${cur.code}`} selected={settings.currencySymbol === cur.symbol} onPress={() => set('currencySymbol', cur.symbol)} />
+              <Chip key={cur.code} label={cur.symbol === cur.code ? cur.code : `${cur.symbol} · ${cur.code}`} selected={settings.currencySymbol === cur.symbol} onPress={() => set('currencySymbol', cur.symbol)} />
             ))}
           </Row>
           <Row gap={8}>

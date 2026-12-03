@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { goBack } from '@/lib/nav';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -20,6 +20,7 @@ export default function LoanForm() {
   const params = useLocalSearchParams<{ id?: string; direction?: LoanDirection }>();
   const editingId = params.id ? Number(params.id) : undefined;
   const [loaded, setLoaded] = useState(!editingId);
+  const [missing, setMissing] = useState(false);
   const [direction, setDirection] = useState<LoanDirection>(params.direction ?? 'borrowed');
   const [person, setPerson] = useState('');
   const [principal, setPrincipal] = useState(0);
@@ -41,6 +42,7 @@ export default function LoanForm() {
         setDueDate(l.due_date);
         setNote(l.note);
       }
+      setMissing(!l);
       setLoaded(true);
     });
   }, [db, editingId]);
@@ -55,6 +57,7 @@ export default function LoanForm() {
   };
 
   if (!loaded) return <Screen back title="Loan"><Txt>Loading…</Txt></Screen>;
+  if (missing) return <Screen back title="Loan"><Txt>This loan no longer exists.</Txt></Screen>;
 
   return (
     <Screen back title={editingId ? 'Edit loan' : 'New loan'} padBottom={60}>
