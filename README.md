@@ -37,8 +37,10 @@ All data stays on your phone. Nothing is uploaded anywhere.
 1. Get the APK:
    - from this repo's **Actions** tab → latest *Android APK* run → **Artifacts** → `Everything-apk` (unzip it), or
    - from a GitHub release if one is attached.
-2. Copy `app-release.apk` to your phone and open it. Allow "Install unknown apps" for your file manager or browser when Android asks.
+2. Copy `Everything.apk` to your phone and open it. Allow "Install unknown apps" for your file manager or browser when Android asks.
 3. Open **Everything**. Allow notifications so payday, bill, loan and task reminders work.
+
+If Android says **"App not installed"**: make sure you're using the latest `Everything.apk` (it works on 32-bit and 64-bit phones), that the download finished, and that the phone has at least 200 MB free. If an older copy of Everything is installed, uninstall it first. If Play Protect warns you, tap **More details → Install anyway**.
 
 > Back up regularly from **Settings → Save a backup**. Uninstalling the app deletes its data.
 

@@ -43,11 +43,21 @@ jobs:
 
       - name: Build release APK
         working-directory: android
-        run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a --no-daemon
+        run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64 --no-daemon
+
+      # Re-sign with the old (v1) scheme as well as v2/v3 so every installer accepts it.
+      - name: Sign for all Android versions
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" sign --ks android/app/debug.keystore --ks-pass pass:android \
+            --ks-key-alias androiddebugkey --key-pass pass:android \
+            --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
+            --out Everything.apk android/app/build/outputs/apk/release/app-release.apk
+          "$BT/apksigner" verify -v Everything.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Everything-apk
-          path: android/app/build/outputs/apk/release/app-release.apk
+          path: Everything.apk
           retention-days: 30
