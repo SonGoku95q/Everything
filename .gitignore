@@ -14,3 +14,4 @@ npm-debug.*
 expo-env.d.ts
 .metro-health-check*
 *.idsig
+signing/
