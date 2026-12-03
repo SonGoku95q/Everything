@@ -1,5 +1,9 @@
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
+// Imported by name, not as `Notifications.AndroidImportance`: eslint-plugin-import's
+// `import/namespace` can't see it (it skips the compiled file that defines it, whose
+// exports all follow a doc comment on the same line). TypeScript checks this import.
+import { AndroidImportance } from 'expo-notifications';
 import { fromISODate } from './dates';
 
 const supported = Platform.OS !== 'web';
@@ -25,7 +29,7 @@ export async function ensureNotificationPermission(): Promise<boolean> {
     if (!ready && Platform.OS === 'android') {
       await Notifications.setNotificationChannelAsync(CHANNEL, {
         name: 'Reminders',
-        importance: Notifications.AndroidImportance.HIGH,
+        importance: AndroidImportance.HIGH,
         lightColor: '#C8775A',
       });
     }

@@ -15,35 +15,47 @@ export function LockGate({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const backgroundedAt = useRef<number | null>(null);
 
-  const unlock = useCallback(async () => {
-    setError(null);
-    try {
-      const res = await LocalAuthentication.authenticateAsync({
-        promptMessage: 'Unlock Everything',
-        cancelLabel: 'Cancel',
-      });
-      if (res.success) setLocked(false);
-      else if (res.error !== 'user_cancel' && res.error !== 'system_cancel') setError('Could not verify. Try again.');
-    } catch {
-      setError('Could not verify. Try again.');
-    }
+  // Turning the lock off unlocks straight away (adjusting state during render
+  // rather than in an effect: https://react.dev/learn/you-might-not-need-an-effect).
+  const [prevEnabled, setPrevEnabled] = useState(enabled);
+  if (enabled !== prevEnabled) {
+    setPrevEnabled(enabled);
+    if (!enabled) setLocked(false);
+  }
+
+  /**
+   * Shows the system prompt. State is only set in the promise callbacks, once it
+   * answers, so the effect below can call this. (`authenticateAsync` is async, so
+   * every failure arrives as a rejection.)
+   */
+  const authenticate = useCallback(() => {
+    LocalAuthentication.authenticateAsync({
+      promptMessage: 'Unlock Everything',
+      cancelLabel: 'Cancel',
+    })
+      .then((res) => {
+        if (res.success) setLocked(false);
+        else if (res.error !== 'user_cancel' && res.error !== 'system_cancel') setError('Could not verify. Try again.');
+      })
+      .catch(() => setError('Could not verify. Try again.'));
   }, []);
 
-  useEffect(() => {
-    if (!enabled) setLocked(false);
-  }, [enabled]);
+  const unlock = () => {
+    setError(null);
+    authenticate();
+  };
 
+  // Prompt when the lock first appears. `authenticate` never changes.
   useEffect(() => {
-    if (enabled && locked) unlock();
-    // Only prompt when the lock first appears.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled, locked]);
+    if (enabled && locked) authenticate();
+  }, [enabled, locked, authenticate]);
 
   useEffect(() => {
     if (!enabled) return;
     const sub = AppState.addEventListener('change', (state) => {
       if (state === 'background') backgroundedAt.current = Date.now();
       if (state === 'active' && backgroundedAt.current && Date.now() - backgroundedAt.current > RELOCK_AFTER_MS) {
+        setError(null);
         setLocked(true);
       }
     });

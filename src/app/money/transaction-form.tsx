@@ -31,9 +31,8 @@ export default function TransactionForm() {
   const accounts = lists?.accounts ?? [];
   const categories = lists?.categories ?? [];
 
-  useEffect(() => {
-    if (!accountId && !editingId && accounts[0]) setAccountId(accounts[0].id);
-  }, [accounts, accountId, editingId]);
+  // A new transaction defaults to the first account until one is picked.
+  const selectedAccountId = accountId || (editingId ? null : (accounts[0]?.id ?? null));
 
   useEffect(() => {
     (async () => {
@@ -57,9 +56,9 @@ export default function TransactionForm() {
 
   const save = async () => {
     if (amount <= 0) return notify('Add an amount', 'How much was it?');
-    if (!accountId) return notify('Pick an account', 'Which account did the money go through?');
-    if (kind === 'transfer' && (!toAccountId || toAccountId === accountId)) return notify('Pick where it went', 'Choose a different account to move the money to.');
-    await saveTransaction(db, { id: editingId, kind, amount, account_id: accountId, to_account_id: toAccountId, category_id: categoryId, date, note: note.trim() });
+    if (!selectedAccountId) return notify('Pick an account', 'Which account did the money go through?');
+    if (kind === 'transfer' && (!toAccountId || toAccountId === selectedAccountId)) return notify('Pick where it went', 'Choose a different account to move the money to.');
+    await saveTransaction(db, { id: editingId, kind, amount, account_id: selectedAccountId, to_account_id: toAccountId, category_id: categoryId, date, note: note.trim() });
     bumpData();
     goBack();
   };
@@ -94,7 +93,7 @@ export default function TransactionForm() {
       <Field label={kind === 'transfer' ? 'From account' : kind === 'income' ? 'Into account' : 'Paid from'}>
         <ChipRow>
           {accounts.map((a) => (
-            <Chip key={a.id} emoji={a.emoji} label={a.name} selected={accountId === a.id} onPress={() => setAccountId(a.id)} />
+            <Chip key={a.id} emoji={a.emoji} label={a.name} selected={selectedAccountId === a.id} onPress={() => setAccountId(a.id)} />
           ))}
           <Chip label="+ Account" onPress={() => router.push('/money/account-form')} />
         </ChipRow>
@@ -104,7 +103,7 @@ export default function TransactionForm() {
         <Field label="To account">
           <ChipRow>
             {accounts
-              .filter((a) => a.id !== accountId)
+              .filter((a) => a.id !== selectedAccountId)
               .map((a) => (
                 <Chip key={a.id} emoji={a.emoji} label={a.name} selected={toAccountId === a.id} onPress={() => setToAccountId(a.id)} />
               ))}

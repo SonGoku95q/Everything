@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { goBack } from '@/lib/nav';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -56,12 +56,10 @@ export default function RecurringForm() {
     });
   }, [db, editingId]);
 
-  // A salary is always income in the Salary category.
-  useEffect(() => {
-    if (!isSalary || !lists) return;
-    setKind('income');
-    if (!categoryId) setCategoryId(lists.categories.find((x) => x.name === 'Salary' && x.kind === 'income')?.id ?? null);
-  }, [isSalary, lists, categoryId]);
+  // A salary is always income, in the Salary category unless one was already picked.
+  const effectiveKind = isSalary ? 'income' : kind;
+  const salaryCategoryId = lists?.categories.find((x) => x.name === 'Salary' && x.kind === 'income')?.id ?? null;
+  const effectiveCategoryId = isSalary ? categoryId || salaryCategoryId : categoryId;
 
   const save = async () => {
     if (!title.trim()) return notify('Give it a name', isSalary ? 'e.g. Office salary, ABC Pvt Ltd' : 'e.g. Rent, Internet, Electricity');
@@ -69,11 +67,11 @@ export default function RecurringForm() {
     const id = await saveRecurring(db, {
       id: editingId,
       title: title.trim(),
-      kind: isSalary ? 'income' : kind,
+      kind: effectiveKind,
       is_salary: isSalary ? 1 : 0,
       amount,
       account_id: accountId,
-      category_id: categoryId,
+      category_id: effectiveCategoryId,
       day_of_month: day,
       active: active ? 1 : 0,
       remind: remind ? 1 : 0,
@@ -94,7 +92,7 @@ export default function RecurringForm() {
   };
 
   if (!loaded) return <Screen back title="Monthly item"><Txt>Loading…</Txt></Screen>;
-  const cats = (lists?.categories ?? []).filter((x) => x.kind === kind);
+  const cats = (lists?.categories ?? []).filter((x) => x.kind === effectiveKind);
 
   return (
     <Screen back title={editingId ? 'Edit' : isSalary ? 'Add salary' : 'Add monthly item'} padBottom={60}>
@@ -131,7 +129,7 @@ export default function RecurringForm() {
           ))}
         </ChipRow>
       </Field>
-      <Field label={kind === 'income' ? 'Usually arrives in' : 'Usually paid from'}>
+      <Field label={effectiveKind === 'income' ? 'Usually arrives in' : 'Usually paid from'}>
         <ChipRow>
           {(lists?.accounts ?? []).map((a) => (
             <Chip key={a.id} emoji={a.emoji} label={a.name} selected={accountId === a.id} onPress={() => setAccountId(a.id)} />
